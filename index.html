@@ -1629,6 +1629,16 @@ html.dark-mode .app-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 14px 3
   .rd-pg{font-size:12px}
   .rd-body{padding:10px 4px 30px}
 }
+
+/* ===== আমার জীবন (টাইমলাইন): ছোট ও কমপ্যাক্ট ===== */
+#life .tl{margin-left:8px;padding-left:22px;border-left-width:2px}
+#life .ev{margin-bottom:16px}
+#life .ev::before{left:-30px;top:6px;width:13px;height:13px;border-width:3px;box-shadow:0 0 0 1.5px var(--teal)}
+#life .ev time{font-size:12.5px}
+#life .ev h3{font-size:15.5px;margin:0 0 2px;line-height:1.4}
+#life .ev .life-preview{font-size:13px !important;line-height:1.55 !important;-webkit-line-clamp:3}
+#life .ev .life-full{font-size:13px !important;line-height:1.6 !important}
+#life .life-more-label{font-size:12.5px;margin-top:3px}
 </style>
 </head>
 <body>
@@ -1645,9 +1655,9 @@ html.dark-mode .app-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 14px 3
       <li><a href="#cv">My Curriculum Vitae (CV)</a></li>
       <li><a href="#books">প্রকাশিত বই</a></li>
       <li><a href="#apps">আমার অ্যাপ</a></li>
-      <li><a href="#life-events">জীবনের উল্লেখযোগ্য ঘটনাবলী</a></li>
       <li><a href="#gallery">ছবির গ্যালারি</a></li>
       <li><a href="#videos">ভিডিও গ্যালারি</a></li>
+      <li><a href="#life-events">জীবনের উল্লেখযোগ্য ঘটনাবলী</a></li>
       <li><a href="#contact">যোগাযোগ</a></li>
     </ul>
   </div>
@@ -1975,6 +1985,30 @@ html.dark-mode .app-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 14px 3
   </div>
 </section>
 
+<section id="gallery">
+  <!-- Video Gallery -->
+
+  <div class="wrap">
+    <div class="sec-head"><h2>ছবির গ্যালারি</h2><p>অ্যালবাম বেছে নিন, ছবিতে ক্লিক করলে বড় হবে।</p></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+
+
+<section id="videos">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>আমার ভিডিও গ্যালারি</h2>
+      <p>আমার নির্বাচিত ভিডিও ও স্মৃতির সংগ্রহ</p>
+    </div>
+
+    <div class="tabs" id="videoTabs"></div>
+    <div class="album-list" id="videoGrid"></div>
+  </div>
+</section>
+
 <section id="life-events">
   <div class="wrap">
     <div class="sec-head">
@@ -2251,30 +2285,6 @@ html.dark-mode .app-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 14px 3
       </div>
 
     </div>
-  </div>
-</section>
-
-<section id="gallery">
-  <!-- Video Gallery -->
-
-  <div class="wrap">
-    <div class="sec-head"><h2>ছবির গ্যালারি</h2><p>অ্যালবাম বেছে নিন, ছবিতে ক্লিক করলে বড় হবে।</p></div>
-    <div class="tabs" id="tabs"></div>
-    <div class="grid" id="grid"></div>
-  </div>
-</section>
-
-
-
-<section id="videos">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>আমার ভিডিও গ্যালারি</h2>
-      <p>আমার নির্বাচিত ভিডিও ও স্মৃতির সংগ্রহ</p>
-    </div>
-
-    <div class="tabs" id="videoTabs"></div>
-    <div class="album-list" id="videoGrid"></div>
   </div>
 </section>
 

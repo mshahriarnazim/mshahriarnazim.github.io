@@ -1573,6 +1573,62 @@ textarea{min-height:100px}
 .post{padding:16px;gap:6px}
 .post h3{font-size:17px}
 .post p{font-size:14px}
+
+/* ===== আমার অ্যাপ ===== */
+.app-card{padding:16px;border-radius:10px;background:var(--paper);border:1px solid var(--line);box-shadow:0 6px 16px -10px rgba(15,26,43,.28)}
+html.dark-mode .app-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 14px 30px -20px rgba(0,0,0,.7)}
+.app-head{display:flex;gap:14px;align-items:center}
+.app-icon{flex:0 0 auto;width:64px;height:64px;border-radius:15px;background:#0b0b0b;border:1px solid rgba(242,177,52,.5);box-shadow:0 5px 14px rgba(0,0,0,.35);display:grid;place-items:center;overflow:hidden;font-size:32px;line-height:1}
+.app-icon img{width:100%;height:100%;object-fit:cover}
+.app-title h3{font-size:19px;margin:0;color:var(--link)}
+.app-title p{font-size:13px;color:var(--muted);margin:0 0 5px}
+.app-tag{display:inline-block;font-size:11px;color:var(--link);border:1px solid rgba(242,177,52,.5);padding:0 10px;border-radius:6px}
+.app-desc{font-size:14px;line-height:1.7;margin:12px 0 10px}
+.app-feats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.app-feats span{font-size:12.5px;padding:2px 10px;border-radius:6px;border:1px dashed var(--line);background:var(--mist)}
+.app-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.app-note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
+@media (max-width:600px){
+  .app-card{padding:12px}
+  .app-icon{width:56px;height:56px;border-radius:14px;font-size:28px}
+  .app-title h3{font-size:17px}
+  .app-title p{font-size:12.5px}
+  .app-desc{font-size:13px;margin:10px 0 8px}
+  .app-feats span{font-size:12px}
+  .app-actions{flex-direction:column;align-items:stretch}
+  .app-actions .bk-btn{flex:none}
+}
+
+/* ===== সেকশনের শিরোনাম: ছোট ও পরিপাটি ===== */
+.sec-head h2{font-size:clamp(21px,3vw,27px);line-height:1.4}
+.sec-head p{font-size:14.5px;margin-top:3px}
+.sec-head::after{width:44px;height:3px;margin-top:12px}
+@media(max-width:600px){
+  .sec-head h2,#cv .sec-head h2{font-size:21px !important;line-height:1.4}
+  .sec-head p,#about .sec-head p{font-size:13.5px}
+}
+
+
+/* ===== সাইটের ভেতরে বই পড়ার রিডার ===== */
+.rd{position:fixed;inset:0;z-index:310;display:flex;flex-direction:column;background:var(--mist);color:var(--text)}
+.rd[hidden]{display:none}
+.rd-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--paper);border-bottom:1px solid var(--line);flex:0 0 auto}
+.rd-title{flex:1;min-width:0;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-pg{font-size:13px;color:var(--muted);white-space:nowrap}
+.rd-b{width:36px;height:36px;flex:0 0 36px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--text);cursor:pointer;text-decoration:none;font-size:17px;font-family:inherit;line-height:1}
+.rd-b:hover{border-color:var(--gold)}
+.rd-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 8px 40px}
+.rd-msg{text-align:center;color:var(--muted);padding:40px 16px;font-size:15px;line-height:1.8}
+.rd-msg:empty{display:none}
+.rd-msg a{color:var(--link);font-weight:700}
+.rd-page{position:relative;display:block;margin:0 auto 12px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.rd-page canvas{display:block;width:100%;height:100%}
+@media(max-width:520px){
+  .rd-bar{gap:6px;padding:7px 8px}
+  .rd-title{font-size:14px}
+  .rd-pg{font-size:12px}
+  .rd-body{padding:10px 4px 30px}
+}
 </style>
 </head>
 <body>
@@ -1588,6 +1644,7 @@ textarea{min-height:100px}
       <li><a href="#life">আমার জীবন</a></li>
       <li><a href="#cv">My Curriculum Vitae (CV)</a></li>
       <li><a href="#books">প্রকাশিত বই</a></li>
+      <li><a href="#apps">আমার অ্যাপ</a></li>
       <li><a href="#life-events">জীবনের উল্লেখযোগ্য ঘটনাবলী</a></li>
       <li><a href="#gallery">ছবির গ্যালারি</a></li>
       <li><a href="#videos">ভিডিও গ্যালারি</a></li>
@@ -1855,6 +1912,66 @@ textarea{min-height:100px}
       </div>
       <div class="sh-msg" id="shMsg" aria-live="polite"></div>
     </div>
+  </div>
+
+  <!-- সাইটের ভেতরেই বই পড়ার রিডার -->
+  <div class="rd" id="reader" hidden role="dialog" aria-modal="true" aria-label="বই পড়ুন">
+    <div class="rd-bar">
+      <button type="button" class="rd-b" id="rdClose" aria-label="বন্ধ করুন"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+      <div class="rd-title" id="rdTitle"></div>
+      <span class="rd-pg" id="rdPg"></span>
+      <button type="button" class="rd-b" id="rdMinus" aria-label="ছোট করুন">&minus;</button>
+      <button type="button" class="rd-b" id="rdPlus" aria-label="বড় করুন">+</button>
+      <a class="rd-b" id="rdDl" href="#" download aria-label="ডাউনলোড করুন"><i class="fa-solid fa-download" aria-hidden="true"></i></a>
+    </div>
+    <div class="rd-body" id="rdBody">
+      <div class="rd-msg" id="rdMsg"></div>
+      <div class="rd-pages" id="rdPages"></div>
+    </div>
+  </div>
+</section>
+
+<section id="apps">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>আমার অ্যাপ</h2>
+      <p>আমার তৈরি করা অ্যান্ড্রয়েড অ্যাপ</p>
+    </div>
+
+    <article class="app-card">
+      <div class="app-head">
+        <div class="app-icon">
+          <img src="lod-icon.png" alt="Light of Deen" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <span style="display:none">🕌</span>
+        </div>
+        <div class="app-title">
+          <h3>Light of Deen</h3>
+          <p>ঈমানের আলোয় আলোকিত জীবন</p>
+          <span class="app-tag">অ্যান্ড্রয়েড অ্যাপ</span>
+        </div>
+      </div>
+
+      <p class="app-desc">ইসলামের প্রয়োজনীয় সব বিষয় এক অ্যাপে। বাংলা ভাষায় সাজানো এই অ্যাপে কুরআন, হাদিস, দোয়া, নামাজের সময় ও আরও অনেক কিছু পাবেন।</p>
+
+      <div class="app-feats">
+        <span>📖 আল-কুরআন</span>
+        <span>🎧 অডিও কোরআন</span>
+        <span>📚 তাফসীর</span>
+        <span>🕌 হাদিস</span>
+        <span>🤲 দোয়া</span>
+        <span>⏰ নামাজের সময়</span>
+        <span>🧭 ক্বিবলা</span>
+        <span>📿 তাসবিহ</span>
+        <span>💰 যাকাত ক্যালকুলেটর</span>
+        <span>❓ কুইজ</span>
+      </div>
+
+      <div class="app-actions">
+        <a class="bk-btn fill" href="light-of-deen.apk" download><i class="fa-solid fa-download" aria-hidden="true"></i>অ্যাপ ডাউনলোড (APK)</a>
+        <a class="bk-btn" href="https://lightofdeen.github.io" target="_blank" rel="noopener"><i class="fa-solid fa-globe" aria-hidden="true"></i>ওয়েবসাইটে দেখুন</a>
+      </div>
+      <p class="app-note">ডাউনলোডের পর ফোনের সেটিংসে "অজানা উৎস থেকে ইনস্টল" অনুমতি দিতে হতে পারে।</p>
+    </article>
   </div>
 </section>
 
@@ -2555,7 +2672,7 @@ themeBtn.addEventListener('click', () => {
   grid.innerHTML = BOOKS.map(function(b){
     var actions = b.soon
       ? '<span class="bk-soon"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>বইটি শীঘ্রই পাওয়া যাবে</span>'
-      : '<a class="bk-btn fill" href="'+esc(b.pdf)+'" target="_blank" rel="noopener"><i class="fa-solid fa-book-open" aria-hidden="true"></i>অনলাইনে পড়ুন</a>'
+      : '<a class="bk-btn fill" data-read="'+esc(b.id)+'" href="'+esc(b.pdf)+'" target="_blank" rel="noopener"><i class="fa-solid fa-book-open" aria-hidden="true"></i>অনলাইনে পড়ুন</a>'
       + '<a class="bk-btn" href="'+esc(b.pdf)+'" download><i class="fa-solid fa-download" aria-hidden="true"></i>ডাউনলোড</a>'
       + '<button type="button" class="bk-btn bk-share" data-share="'+esc(b.id)+'" aria-label="শেয়ার করুন" title="শেয়ার করুন"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i></button>';
     return '<article class="bk" id="'+esc(b.id)+'">'
@@ -2611,6 +2728,135 @@ themeBtn.addEventListener('click', () => {
     }
   }
   window.addEventListener('hashchange',goHash);
+
+  /* ===== সাইটের ভেতরেই বই পড়া (PDF.js) =====
+     "অনলাইনে পড়ুন" চাপলে নতুন সাইটে না গিয়ে এই পাতার ওপরেই বই খোলে।
+     কোনো কারণে খুলতে না পারলে আগের মতো PDF নতুন ট্যাবে খোলার লিংক দেখায়। */
+  var PDFJS_JS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  var PDFJS_WORKER='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  var ZOOMS=[0.6,0.8,1,1.25,1.5,2];
+  var rd=document.getElementById('reader'), rdBody=document.getElementById('rdBody'),
+      rdPages=document.getElementById('rdPages'), rdMsg=document.getElementById('rdMsg'),
+      rdPg=document.getElementById('rdPg'), rdTitle=document.getElementById('rdTitle'), rdDl=document.getElementById('rdDl');
+  var pdfDoc=null, curBook=null, pageState=[], zoomIdx=2, ioRender=null, ioCur=null, lastW=0, resizeT=null;
+
+  function bn(n){return String(n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});}
+  function loadLib(){
+    return new Promise(function(res,rej){
+      if(window.pdfjsLib){res();return;}
+      var sc=document.createElement('script');
+      sc.src=PDFJS_JS;
+      sc.onload=function(){window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER;res();};
+      sc.onerror=function(){rej(new Error('lib'));};
+      document.head.appendChild(sc);
+    });
+  }
+  function pageWidth(){return Math.round(Math.min(rdBody.clientWidth-16,900)*ZOOMS[zoomIdx]);}
+
+  function renderPage(el){
+    var idx=+el.dataset.n, st=pageState[idx-1], doc=pdfDoc;
+    if(!st||st.done||st.busy) return;
+    st.busy=true;
+    doc.getPage(idx).then(function(page){
+      if(doc!==pdfDoc){st.busy=false;return;}
+      var cssW=parseFloat(el.style.width), base=page.getViewport({scale:1});
+      var dpr=Math.min(window.devicePixelRatio||1,2);
+      var vp=page.getViewport({scale:(cssW/base.width)*dpr});
+      var cv=document.createElement('canvas');
+      cv.width=Math.floor(vp.width); cv.height=Math.floor(vp.height);
+      el.style.height=Math.round(cssW*base.height/base.width)+'px';
+      return page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise.then(function(){
+        st.busy=false;
+        if(doc===pdfDoc && el.dataset.vis==='1'){ el.appendChild(cv); st.done=true; }
+        else { cv.width=0; }
+        page.cleanup();
+      });
+    }).catch(function(){st.busy=false;});
+  }
+  function dropPage(el){
+    var st=pageState[(+el.dataset.n)-1];
+    var cv=el.querySelector('canvas');
+    if(cv){cv.width=0;el.removeChild(cv);}
+    if(st) st.done=false;
+  }
+  function buildPages(){
+    if(ioRender){ioRender.disconnect();} if(ioCur){ioCur.disconnect();}
+    rdPages.innerHTML=''; pageState=[];
+    if(!pdfDoc) return;
+    var n=pdfDoc.numPages, w=pageWidth(), h=Math.round(w*1.414);
+    lastW=rdBody.clientWidth;
+    ioRender=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        e.target.dataset.vis=e.isIntersecting?'1':'0';
+        if(e.isIntersecting) renderPage(e.target); else dropPage(e.target);
+      });
+    },{root:rdBody,rootMargin:'900px 0px'});
+    ioCur=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting) rdPg.textContent='পৃষ্ঠা '+bn(e.target.dataset.n)+' / '+bn(n); });
+    },{root:rdBody,rootMargin:'-45% 0px -45% 0px'});
+    var frag=document.createDocumentFragment(), els=[];
+    for(var i=1;i<=n;i++){
+      var d=document.createElement('div');
+      d.className='rd-page'; d.dataset.n=i; d.dataset.vis='0';
+      d.style.width=w+'px'; d.style.height=h+'px';
+      frag.appendChild(d); els.push(d); pageState.push({done:false,busy:false});
+    }
+    rdPages.appendChild(frag);
+    els.forEach(function(d){ioRender.observe(d);ioCur.observe(d);});
+    rdPg.textContent='পৃষ্ঠা ১ / '+bn(n);
+  }
+  function showFail(b){
+    rdPages.innerHTML='';
+    rdMsg.innerHTML='বইটি এখানে খোলা গেল না।<br><a href="'+esc(b.pdf)+'" target="_blank" rel="noopener">নতুন ট্যাবে খুলুন</a>';
+  }
+  function openReader(b){
+    curBook=b; pdfDoc=null;
+    rdTitle.textContent=b.title; rdPg.textContent=''; rdDl.href=b.pdf; rdPages.innerHTML='';
+    rdMsg.textContent='বই লোড হচ্ছে…';
+    zoomIdx=2; rd.hidden=false; document.body.style.overflow='hidden'; rdBody.scrollTop=0;
+    try{history.pushState({reader:1},'',location.href);}catch(e){}
+    loadLib().then(function(){
+      var task=window.pdfjsLib.getDocument({url:b.pdf});
+      task.onProgress=function(p){ if(curBook===b && p.total) rdMsg.textContent='বই লোড হচ্ছে… '+bn(Math.min(100,Math.round(p.loaded/p.total*100)))+'%'; };
+      return task.promise;
+    }).then(function(doc){
+      if(curBook!==b){doc.destroy();return;}
+      pdfDoc=doc; rdMsg.textContent=''; buildPages();
+    }).catch(function(){ if(curBook===b) showFail(b); });
+  }
+  function closeReader(fromPop){
+    if(rd.hidden) return;
+    rd.hidden=true; document.body.style.overflow='';
+    if(ioRender){ioRender.disconnect();} if(ioCur){ioCur.disconnect();}
+    rdPages.innerHTML=''; pageState=[];
+    if(pdfDoc){try{pdfDoc.destroy();}catch(e){} pdfDoc=null;}
+    curBook=null;
+    if(!fromPop){try{if(history.state&&history.state.reader) history.back();}catch(e){}}
+  }
+  function setZoom(d){
+    var ni=Math.max(0,Math.min(ZOOMS.length-1,zoomIdx+d));
+    if(ni===zoomIdx||!pdfDoc) return;
+    var ratio=rdBody.scrollTop/Math.max(1,rdBody.scrollHeight);
+    zoomIdx=ni; buildPages();
+    rdBody.scrollTop=ratio*rdBody.scrollHeight;
+  }
+  grid.addEventListener('click',function(e){
+    var a=e.target.closest('[data-read]'); if(!a) return;
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.button===1) return;
+    var b=BOOKS.filter(function(x){return x.id===a.dataset.read;})[0]; if(!b) return;
+    e.preventDefault(); openReader(b);
+  });
+  document.getElementById('rdClose').addEventListener('click',function(){closeReader(false);});
+  document.getElementById('rdPlus').addEventListener('click',function(){setZoom(1);});
+  document.getElementById('rdMinus').addEventListener('click',function(){setZoom(-1);});
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && !rd.hidden) closeReader(false); });
+  window.addEventListener('popstate',function(){ if(!rd.hidden) closeReader(true); });
+  window.addEventListener('resize',function(){
+    if(rd.hidden||!pdfDoc) return;
+    clearTimeout(resizeT);
+    resizeT=setTimeout(function(){ if(Math.abs(rdBody.clientWidth-lastW)>40){ var r=rdBody.scrollTop/Math.max(1,rdBody.scrollHeight); buildPages(); rdBody.scrollTop=r*rdBody.scrollHeight; } },250);
+  });
+
   setTimeout(goHash,350);
 })();
 </script>

@@ -1659,6 +1659,31 @@ html.dark-mode .app-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 14px 3
 .pl-pw{margin-top:24px}
 .pl-pw summary{cursor:pointer;color:var(--muted);margin-bottom:12px}
 .pl-pw form{max-width:420px}
+#plArea{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:auto;background:var(--mist);color:var(--text)}
+.pl-top{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 20px;background:var(--paper);border-bottom:3px solid var(--gold)}
+.pl-top h2{font-size:22px;margin:0 auto 0 0}
+.pl-page{max-width:1100px;margin:0 auto;padding:22px 16px 48px}
+.pl-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:22px;align-items:start}
+.pl-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.pl-card input,.pl-card textarea,#plSearch{width:100%;box-sizing:border-box}
+#plSearch{margin-top:0}
+@media(max-width:760px){.pl-grid{grid-template-columns:minmax(0,1fr)}}
+html:has(#plArea[open]){overflow:hidden}
+#plArea{background:#0c1424;--paper:#141f35;--text:#f1ead9;--muted:#a9b4c8;--line:#2c3a58}
+.pl-top{border-bottom:1px solid #c9a24a}
+.pl-top h2,.pl-head h3,.pl-name{color:#e8c872}
+.pl-folders{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin:12px 0}
+.pl-folder{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:28px 24px;text-align:left;font:inherit;color:var(--text);cursor:pointer;background:linear-gradient(150deg,#1b2947,#111a2e);border:1px solid #6d5a2e;border-top:4px solid #d9b45b;border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.35);transition:border-color .2s,transform .2s}
+.pl-folder:hover,.pl-folder:focus-visible{border-color:#e8c872;transform:translateY(-3px)}
+.pl-ico{font-size:40px}
+.pl-name{font-size:23px;font-weight:700}
+.pl-desc{color:var(--muted);font-size:15px}
+.pl-count{margin-top:8px;padding:3px 14px;border:1px solid #c9a24a;border-radius:99px;color:#e8c872;font-size:14px}
+.pl-head{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:16px}
+.pl-head h3{margin:0;font-size:24px}
+#plArea input,#plArea textarea{background:#0c1424;color:var(--text);border:1px solid var(--line);border-radius:8px}
+#plArea .btn{background:#d9b45b;border-color:#d9b45b;color:#17140a}
+@media(prefers-reduced-motion:reduce){.pl-folder{transition:none}}
 </style>
 </head>
 <body>
@@ -2319,37 +2344,71 @@ html.dark-mode .app-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 14px 3
       <p class="pl-msg" id="plLoginMsg" role="status"></p>
     </form>
 
-    <div id="plArea" hidden>
-      <div class="pl-bar">
-        <button type="button" class="pl-tab on" data-type="diary">📔 আমার ডাইরি</button>
-        <button type="button" class="pl-tab" data-type="note">📝 দৈনিক নোট</button>
-        <button type="button" class="pl-tab pl-out" id="plOut">বের হোন</button>
-      </div>
-
-      <form id="plForm">
-        <label>মূল শিরোনাম<input id="plTitle" required maxlength="200"></label>
-        <label>বিস্তারিত লেখা<textarea id="plBody" required maxlength="100000" rows="7"></textarea></label>
-        <div class="pl-actions">
-          <button class="btn" type="submit" id="plSave">যোগ করুন</button>
-          <button class="pl-tab" type="button" id="plCancel" hidden>বাতিল</button>
-        </div>
-        <p class="pl-msg" id="plFormMsg" role="status"></p>
-      </form>
-
-      <input id="plSearch" type="search" placeholder="শিরোনাম বা লেখা খুঁজুন…" aria-label="খুঁজুন">
-      <div id="plList"></div>
-
-      <details class="pl-pw">
-        <summary>পাসওয়ার্ড পরিবর্তন করুন</summary>
-        <form id="plPwForm">
-          <label>বর্তমান পাসওয়ার্ড<input type="password" id="plOld" required autocomplete="current-password"></label>
-          <label>নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)<input type="password" id="plNew" required minlength="8" autocomplete="new-password"></label>
-          <button class="btn" type="submit">পরিবর্তন করুন</button>
-          <p class="pl-msg" id="plPwMsg" role="status"></p>
-        </form>
-      </details>
+    <div id="plGate" class="pl-box" hidden>
+      <button type="button" class="btn" id="plOpen">📖 আমার ব্যক্তিগত পেজ খুলুন</button>
     </div>
+
+    <dialog id="plArea" aria-labelledby="plHead" hidden>
+      <header class="pl-top">
+        <h2 id="plHead">আমার ব্যক্তিগত জীবন</h2>
+        <button type="button" class="pl-tab" id="plBack">← ওয়েবসাইটে ফিরুন</button>
+        <button type="button" class="pl-tab" id="plOut">🔒 বের হোন</button>
+      </header>
+      <div class="pl-page">
+        <nav class="pl-folders" id="plFolders" aria-label="ফোল্ডার">
+          <button type="button" class="pl-folder" data-type="diary">
+            <span class="pl-ico" aria-hidden="true">📔</span>
+            <span class="pl-name">ডায়েরি</span>
+            <span class="pl-desc">মনের কথা ও স্মৃতি</span>
+            <span class="pl-count" data-count="diary">০টি</span>
+          </button>
+          <button type="button" class="pl-folder" data-type="note">
+            <span class="pl-ico" aria-hidden="true">🗓️</span>
+            <span class="pl-name">দৈনিক রিপোর্ট</span>
+            <span class="pl-desc">প্রতিদিনের কাজের হিসাব</span>
+            <span class="pl-count" data-count="note">০টি</span>
+          </button>
+          <button type="button" class="pl-folder" data-type="book">
+            <span class="pl-ico" aria-hidden="true">📚</span>
+            <span class="pl-name">মোট পড়া বই</span>
+            <span class="pl-desc">যে বইগুলো পড়েছেন</span>
+            <span class="pl-count" data-count="book">০টি</span>
+          </button>
+        </nav>
+        <div id="plInside" hidden>
+        <div class="pl-head"><button type="button" class="pl-tab" id="plHome">← সব ফোল্ডার</button><h3 id="plFolderName"></h3></div>
+        <div class="pl-grid">
+          <div class="pl-card">
+            <h3 id="plNewHead">নতুন লেখা</h3>
+            <form id="plForm">
+              <label><span id="plTitleLabel">মূল শিরোনাম</span><input id="plTitle" required maxlength="200"></label>
+              <label><span id="plBodyLabel">বিস্তারিত লেখা</span><textarea id="plBody" required maxlength="100000" rows="9"></textarea></label>
+              <div class="pl-actions">
+                <button class="btn" type="submit" id="plSave">যোগ করুন</button>
+                <button class="pl-tab" type="button" id="plCancel" hidden>বাতিল</button>
+              </div>
+              <p class="pl-msg" id="plFormMsg" role="status"></p>
+            </form>
+          </div>
+          <div>
+            <input id="plSearch" type="search" placeholder="শিরোনাম বা লেখা খুঁজুন…" aria-label="খুঁজুন">
+            <div id="plList"></div>
+          </div>
+        </div>
+        </div>
+        <details class="pl-pw">
+          <summary>পাসওয়ার্ড পরিবর্তন করুন</summary>
+          <form id="plPwForm">
+            <label>বর্তমান পাসওয়ার্ড<input type="password" id="plOld" required autocomplete="current-password"></label>
+            <label>নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)<input type="password" id="plNew" required minlength="8" autocomplete="new-password"></label>
+            <button class="btn" type="submit">পরিবর্তন করুন</button>
+            <p class="pl-msg" id="plPwMsg" role="status"></p>
+          </form>
+        </details>
+      </div>
+    </dialog>
   </div>
+
 </section>
 
 <section id="contact">
@@ -2978,9 +3037,11 @@ function load(){
 function onUser(user){
   const inside = !!user && user.email === PL_EMAIL.toLowerCase();
   login.hidden = inside;
-  area.hidden = !inside;
+  q('#plGate').hidden = !inside;
+  if (!inside) closePage();
+  else if (location.hash === '#personal') openPage();
   if (stop) { stop(); stop = null; }
-  if (!inside) { items = []; resetForm(); q('#plSearch').value = ''; q('#plPwForm').reset(); render(); return; }
+  if (!inside) { items = []; q('#plPwForm').reset(); showFolder(null); return; }
   const { fs, db } = fb;
   list.innerHTML = '<p class="pl-msg">লোড হচ্ছে…</p>';
   stop = fs.onSnapshot(
@@ -2997,7 +3058,21 @@ function el(tag, text, cls){
   return n;
 }
 
+const bn = n => n.toLocaleString('bn-BD');
+const FOLDERS = {
+  diary: ['📔 ডায়েরি', 'নতুন লেখা', 'শিরোনাম', 'বিস্তারিত লেখা'],
+  note: ['🗓️ দৈনিক রিপোর্ট', 'আজকের রিপোর্ট', 'তারিখ বা শিরোনাম', 'আজ কী কী করলেন'],
+  book: ['📚 মোট পড়া বই', 'নতুন বই যোগ করুন', 'বইয়ের নাম', 'লেখক ও আপনার মতামত']
+};
+function showFolder(t){
+  if (t) type = t;
+  q('#plFolders').hidden = !!t; q('#plInside').hidden = !t;
+  if (t) ['#plFolderName', '#plNewHead', '#plTitleLabel', '#plBodyLabel'].forEach((id, n) => say(id, FOLDERS[t][n]));
+  q('#plSearch').value = ''; resetForm(); render();
+}
+
 function render(){
+  document.querySelectorAll('[data-count]').forEach(c => { c.textContent = bn(items.filter(i => i.type === c.dataset.count).length) + 'টি'; });
   const word = q('#plSearch').value.trim().toLowerCase();
   const shown = items.filter(i => i.type === type && (!word || (i.title + ' ' + i.body).toLowerCase().includes(word)));
   list.replaceChildren();
@@ -3040,6 +3115,7 @@ login.addEventListener('submit', async e => {
     await load();
     await fb.au.signInWithEmailAndPassword(fb.auth, PL_EMAIL, q('#plPass').value);
     login.reset(); say('#plLoginMsg', '');
+    openPage();
   } catch (err) { say('#plLoginMsg', errorText(err)); }
   btn.disabled = false;
 });
@@ -3058,15 +3134,18 @@ form.addEventListener('submit', async e => {
   btn.disabled = false;
 });
 
+function openPage(){ area.hidden = false; if (!area.open) area.showModal(); }
+function closePage(){ if (area.open) area.close(); area.hidden = true; }
+area.addEventListener('close', () => { if (!area.open) area.hidden = true; });
+q('#plOpen').onclick = openPage;
+q('#plBack').onclick = closePage;
+
 q('#plCancel').onclick = resetForm;
 q('#plSearch').addEventListener('input', render);
 q('#plOut').onclick = () => fb.au.signOut(fb.auth);
 
-document.querySelectorAll('.pl-tab[data-type]').forEach(tab => tab.onclick = () => {
-  type = tab.dataset.type;
-  document.querySelectorAll('.pl-tab[data-type]').forEach(t => t.classList.toggle('on', t === tab));
-  resetForm(); render();
-});
+document.querySelectorAll('.pl-folder').forEach(f => f.onclick = () => showFolder(f.dataset.type));
+q('#plHome').onclick = () => showFolder(null);
 
 q('#plPwForm').addEventListener('submit', async e => {
   e.preventDefault();

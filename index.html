@@ -1127,7 +1127,7 @@ right: auto !important;
 flex-direction: row !important;
 background: transparent !important;
     display: grid !important;
-    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
     width: 100% !important;
     gap: 3px !important;
     margin: 0 !important;
@@ -1639,6 +1639,26 @@ html.dark-mode .app-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 14px 3
 #life .ev .life-preview{font-size:13px !important;line-height:1.55 !important;-webkit-line-clamp:3}
 #life .ev .life-full{font-size:13px !important;line-height:1.6 !important}
 #life .life-more-label{font-size:12.5px;margin-top:3px}
+/* ===== পার্সোনাল লাইফ ===== */
+#personal [hidden]{display:none!important}
+.pl-box{max-width:420px}
+.pl-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.pl-tab{padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--text);font:inherit;cursor:pointer}
+.pl-tab.on{background:var(--gold);border-color:var(--gold);color:#17140a}
+.pl-out{margin-left:auto}
+.pl-actions{display:flex;gap:12px;align-items:center}
+.pl-msg{color:var(--muted);font-size:15px}
+.pl-msg:empty{display:none}
+#plSearch{margin:22px 0 14px}
+.pl-item{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px;overflow-wrap:anywhere}
+.pl-item h3{font-size:21px}
+.pl-item time{display:block;color:var(--muted);font-size:14px;margin-bottom:8px}
+.pl-item .pl-text{white-space:pre-wrap}
+.pl-item .pl-actions{margin-top:12px}
+.pl-item .pl-tab{font-size:14px;padding:4px 12px}
+.pl-pw{margin-top:24px}
+.pl-pw summary{cursor:pointer;color:var(--muted);margin-bottom:12px}
+.pl-pw form{max-width:420px}
 </style>
 </head>
 <body>
@@ -1658,6 +1678,7 @@ html.dark-mode .app-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 14px 3
       <li><a href="#gallery">ছবির গ্যালারি</a></li>
       <li><a href="#videos">ভিডিও গ্যালারি</a></li>
       <li><a href="#life-events">জীবনের উল্লেখযোগ্য ঘটনাবলী</a></li>
+      <li><a href="#personal">পার্সোনাল লাইফ</a></li>
       <li><a href="#contact">যোগাযোগ</a></li>
     </ul>
   </div>
@@ -2288,6 +2309,49 @@ html.dark-mode .app-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 14px 3
   </div>
 </section>
 
+<section id="personal">
+  <div class="wrap">
+    <div class="sec-head"><h2>পার্সোনাল লাইফ</h2><p>ব্যক্তিগত ডাইরি ও দৈনিক নোট। প্রবেশ করতে পাসওয়ার্ড লাগবে।</p></div>
+
+    <form id="plLogin" class="pl-box">
+      <label>পাসওয়ার্ড<input type="password" id="plPass" required autocomplete="current-password"></label>
+      <button class="btn" type="submit">🔒 প্রবেশ করুন</button>
+      <p class="pl-msg" id="plLoginMsg" role="status"></p>
+    </form>
+
+    <div id="plArea" hidden>
+      <div class="pl-bar">
+        <button type="button" class="pl-tab on" data-type="diary">📔 আমার ডাইরি</button>
+        <button type="button" class="pl-tab" data-type="note">📝 দৈনিক নোট</button>
+        <button type="button" class="pl-tab pl-out" id="plOut">বের হোন</button>
+      </div>
+
+      <form id="plForm">
+        <label>মূল শিরোনাম<input id="plTitle" required maxlength="200"></label>
+        <label>বিস্তারিত লেখা<textarea id="plBody" required maxlength="100000" rows="7"></textarea></label>
+        <div class="pl-actions">
+          <button class="btn" type="submit" id="plSave">যোগ করুন</button>
+          <button class="pl-tab" type="button" id="plCancel" hidden>বাতিল</button>
+        </div>
+        <p class="pl-msg" id="plFormMsg" role="status"></p>
+      </form>
+
+      <input id="plSearch" type="search" placeholder="শিরোনাম বা লেখা খুঁজুন…" aria-label="খুঁজুন">
+      <div id="plList"></div>
+
+      <details class="pl-pw">
+        <summary>পাসওয়ার্ড পরিবর্তন করুন</summary>
+        <form id="plPwForm">
+          <label>বর্তমান পাসওয়ার্ড<input type="password" id="plOld" required autocomplete="current-password"></label>
+          <label>নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)<input type="password" id="plNew" required minlength="8" autocomplete="new-password"></label>
+          <button class="btn" type="submit">পরিবর্তন করুন</button>
+          <p class="pl-msg" id="plPwMsg" role="status"></p>
+        </form>
+      </details>
+    </div>
+  </div>
+</section>
+
 <section id="contact">
   <div class="wrap">
     <div class="sec-head"><h2>যোগাযোগ</h2><p>বার্তা পাঠান বা নিচের মাধ্যমে সরাসরি যোগাযোগ করুন।</p></div>
@@ -2869,6 +2933,154 @@ themeBtn.addEventListener('click', () => {
 
   setTimeout(goHash,350);
 })();
+</script>
+<script type="module">
+/* ===== পার্সোনাল লাইফ — Firebase সেটিং =====
+   Firebase Console থেকে পাওয়া তথ্য নিচে বসান।
+   পাসওয়ার্ড এই কোডে লিখবেন না; সেটা Firebase-এ সেট করতে হয়। */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB9TgdBFP-9Z6acxqm1kqg7o8frFKGCWRs",
+  authDomain: "personal-life-of-shahria.firebaseapp.com",
+  projectId: "personal-life-of-shahria",
+  appId: "1:642662118117:web:a598fd74225292569c9a0c"
+};
+const PL_EMAIL = "muhammadshahriarnazim@gmail.com";   // Firebase-এ যে ইমেইল দিয়ে ইউজার বানাবেন
+
+const q = s => document.querySelector(s);
+const login = q('#plLogin'), area = q('#plArea'), form = q('#plForm'), list = q('#plList');
+let type = 'diary', items = [], editId = null, stop = null, fb = null, loading = null;
+
+const say = (id, text) => { q(id).textContent = text; };
+const ready = () => FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && PL_EMAIL;
+
+function errorText(e){
+  const c = (e && e.code) || '';
+  if (/invalid-credential|wrong-password|user-not-found/.test(c)) return 'পাসওয়ার্ড সঠিক নয়।';
+  if (c.includes('too-many-requests')) return 'অনেকবার ভুল হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।';
+  if (c.includes('permission-denied')) return 'অনুমতি নেই। Firestore-এর Rules ঠিক আছে কি না দেখুন।';
+  if (c.includes('network')) return 'ইন্টারনেট সংযোগ পরীক্ষা করুন।';
+  return 'সমস্যা হয়েছে: ' + (c || (e && e.message) || 'অজানা');
+}
+
+function load(){
+  if (!loading) loading = (async () => {
+    const base = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+    const [a, au, fs] = await Promise.all(['app','auth','firestore'].map(n => import(base + n + '.js')));
+    const app = a.initializeApp(FIREBASE_CONFIG);
+    const auth = au.getAuth(app);
+    await au.setPersistence(auth, au.browserSessionPersistence);   // ট্যাব বন্ধ করলে আবার পাসওয়ার্ড লাগবে
+    fb = { au, fs, auth, db: fs.getFirestore(app) };
+    au.onAuthStateChanged(auth, onUser);
+  })().catch(e => { loading = null; throw e; });
+  return loading;
+}
+
+function onUser(user){
+  const inside = !!user && user.email === PL_EMAIL.toLowerCase();
+  login.hidden = inside;
+  area.hidden = !inside;
+  if (stop) { stop(); stop = null; }
+  if (!inside) { items = []; resetForm(); q('#plSearch').value = ''; q('#plPwForm').reset(); render(); return; }
+  const { fs, db } = fb;
+  list.innerHTML = '<p class="pl-msg">লোড হচ্ছে…</p>';
+  stop = fs.onSnapshot(
+    fs.query(fs.collection(db, 'personal'), fs.orderBy('created', 'desc')),
+    snap => { items = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); },
+    e => { list.textContent = errorText(e); }
+  );
+}
+
+function el(tag, text, cls){
+  const n = document.createElement(tag);
+  if (text) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+
+function render(){
+  const word = q('#plSearch').value.trim().toLowerCase();
+  const shown = items.filter(i => i.type === type && (!word || (i.title + ' ' + i.body).toLowerCase().includes(word)));
+  list.replaceChildren();
+  if (!shown.length) { list.append(el('p', word ? 'কিছু পাওয়া যায়নি।' : 'এখনো কিছু যোগ করা হয়নি।', 'pl-msg')); return; }
+  for (const i of shown) {
+    const box = el('article', '', 'pl-item');
+    const when = new Date(i.created).toLocaleString('bn-BD', { dateStyle: 'full', timeStyle: 'short' });
+    const edit = el('button', 'সম্পাদনা', 'pl-tab'), del = el('button', 'মুছুন', 'pl-tab');
+    edit.type = del.type = 'button';
+    edit.onclick = () => {
+      editId = i.id;
+      q('#plTitle').value = i.title; q('#plBody').value = i.body;
+      q('#plSave').textContent = 'সংরক্ষণ করুন'; q('#plCancel').hidden = false;
+      form.scrollIntoView({ behavior: 'smooth' });
+    };
+    del.onclick = async () => {
+      if (!confirm('"' + i.title + '" মুছে ফেলবেন? আর ফেরত আনা যাবে না।')) return;
+      try { await fb.fs.deleteDoc(fb.fs.doc(fb.db, 'personal', i.id)); if (editId === i.id) resetForm(); }
+      catch (e) { alert(errorText(e)); }
+    };
+    const actions = el('div', '', 'pl-actions');
+    actions.append(edit, del);
+    box.append(el('h3', i.title), el('time', when), el('div', i.body, 'pl-text'), actions);
+    list.append(box);
+  }
+}
+
+function resetForm(){
+  editId = null; form.reset();
+  q('#plSave').textContent = 'যোগ করুন'; q('#plCancel').hidden = true;
+  say('#plFormMsg', '');
+}
+
+login.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!ready()) return say('#plLoginMsg', 'এই অংশটি এখনো চালু করা হয়নি (Firebase সেটিং বাকি)।');
+  const btn = login.querySelector('button');
+  btn.disabled = true; say('#plLoginMsg', 'যাচাই হচ্ছে…');
+  try {
+    await load();
+    await fb.au.signInWithEmailAndPassword(fb.auth, PL_EMAIL, q('#plPass').value);
+    login.reset(); say('#plLoginMsg', '');
+  } catch (err) { say('#plLoginMsg', errorText(err)); }
+  btn.disabled = false;
+});
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const title = q('#plTitle').value.trim(), body = q('#plBody').value.trim();
+  if (!title || !body) return say('#plFormMsg', 'শিরোনাম ও লেখা দুটোই দিন।');
+  const btn = q('#plSave'), { fs, db } = fb;
+  btn.disabled = true; say('#plFormMsg', 'সংরক্ষণ হচ্ছে…');
+  try {
+    if (editId) await fs.updateDoc(fs.doc(db, 'personal', editId), { title, body });
+    else await fs.addDoc(fs.collection(db, 'personal'), { type, title, body, created: Date.now() });
+    resetForm(); say('#plFormMsg', 'সংরক্ষিত হয়েছে ✔');
+  } catch (err) { say('#plFormMsg', errorText(err)); }
+  btn.disabled = false;
+});
+
+q('#plCancel').onclick = resetForm;
+q('#plSearch').addEventListener('input', render);
+q('#plOut').onclick = () => fb.au.signOut(fb.auth);
+
+document.querySelectorAll('.pl-tab[data-type]').forEach(tab => tab.onclick = () => {
+  type = tab.dataset.type;
+  document.querySelectorAll('.pl-tab[data-type]').forEach(t => t.classList.toggle('on', t === tab));
+  resetForm(); render();
+});
+
+q('#plPwForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const { au, auth } = fb, user = auth.currentUser;
+  say('#plPwMsg', 'অপেক্ষা করুন…');
+  try {
+    await au.reauthenticateWithCredential(user, au.EmailAuthProvider.credential(user.email, q('#plOld').value));
+    await au.updatePassword(user, q('#plNew').value);
+    q('#plPwForm').reset(); say('#plPwMsg', 'পাসওয়ার্ড পরিবর্তন হয়েছে ✔');
+  } catch (err) { say('#plPwMsg', errorText(err)); }
+});
+
+/* আগে লগইন করা থাকলে (পেজ রিফ্রেশ) আবার ভেতরে নিয়ে যাবে */
+if (ready()) load().catch(() => {});
 </script>
 </body>
 </html>

@@ -1684,6 +1684,31 @@ html:has(#plArea[open]){overflow:hidden}
 #plArea input,#plArea textarea{background:#0c1424;color:var(--text);border:1px solid var(--line);border-radius:8px}
 #plArea .btn{background:#d9b45b;border-color:#d9b45b;color:#17140a}
 @media(prefers-reduced-motion:reduce){.pl-folder{transition:none}}
+.pl-folders{grid-template-columns:1fr;gap:10px;max-width:560px;margin:8px auto}
+.pl-folder{flex-direction:row;align-items:center;gap:12px;padding:11px 16px;border-top-width:1px;border-left:4px solid #d9b45b;border-radius:10px;box-shadow:none}
+.pl-ico{font-size:22px}.pl-name{font-size:18px}.pl-desc{display:none}
+.pl-count{margin:0 0 0 auto;padding:1px 10px}
+#plAdd{margin-bottom:14px}
+.pl-grid.one{grid-template-columns:minmax(0,1fr);max-width:640px}
+.pl-book{display:flex;align-items:center;gap:12px;padding:10px 14px;margin-bottom:8px}
+.pl-book .pl-num{min-width:28px;color:#e8c872;font-weight:700}
+.pl-book .pl-info{flex:1;min-width:0}
+.pl-book h3{font-size:17px;margin:0}
+.pl-book .pl-text{font-size:14px;color:var(--muted)}
+.pl-book .pl-actions{margin:0;gap:6px}
+#plAdd{margin-right:10px}
+#plPdf,#plPdfBook{margin:0 8px 14px 0}
+#plYears{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+#plYears .pl-tab{padding:3px 12px;font-size:15px}
+#plPrint{display:none}
+@media print{
+  body:has(>#plPrint)>*:not(#plPrint){display:none!important}
+  body:has(>#plPrint),html:has(#plPrint){background:#fff!important;overflow:visible!important}
+  #plPrint{display:block;color:#000;font-family:var(--serif)}
+  #plPrint h1{text-align:center}
+  #plPrint h2{margin:24px 0 2px;break-after:avoid}
+  #plPrint p{white-space:pre-wrap;overflow-wrap:anywhere}
+}
 </style>
 </head>
 <body>
@@ -2348,7 +2373,7 @@ html:has(#plArea[open]){overflow:hidden}
       <button type="button" class="btn" id="plOpen">📖 আমার ব্যক্তিগত পেজ খুলুন</button>
     </div>
 
-    <dialog id="plArea" aria-labelledby="plHead" hidden>
+    <dialog id="plArea" closedby="none" aria-labelledby="plHead" hidden>
       <header class="pl-top">
         <h2 id="plHead">আমার ব্যক্তিগত জীবন</h2>
         <button type="button" class="pl-tab" id="plBack">← ওয়েবসাইটে ফিরুন</button>
@@ -2376,13 +2401,17 @@ html:has(#plArea[open]){overflow:hidden}
           </button>
         </nav>
         <div id="plInside" hidden>
-        <div class="pl-head"><button type="button" class="pl-tab" id="plHome">← সব ফোল্ডার</button><h3 id="plFolderName"></h3></div>
+        <div class="pl-head"><button type="button" class="pl-tab" id="plHome">← সব ফোল্ডার</button><h3 id="plFolderName"></h3><div id="plYears" role="group" aria-label="সাল" hidden></div></div>
+        <button type="button" class="btn" id="plAdd" hidden>➕ বই যোগ করুন</button>
+        <button type="button" class="pl-tab" id="plPdf" hidden>📄 সব লেখা পিডিএফ করুন</button>
+        <button type="button" class="pl-tab" id="plPdfBook" hidden>📄 পিডিএফ করুন</button>
         <div class="pl-grid">
-          <div class="pl-card">
+          <div class="pl-card" id="plCard">
             <h3 id="plNewHead">নতুন লেখা</h3>
             <form id="plForm">
               <label><span id="plTitleLabel">মূল শিরোনাম</span><input id="plTitle" required maxlength="200"></label>
               <label><span id="plBodyLabel">বিস্তারিত লেখা</span><textarea id="plBody" required maxlength="100000" rows="9"></textarea></label>
+              <label id="plAuthorWrap" hidden>লেখকের নাম<input id="plAuthor" maxlength="200"></label>
               <div class="pl-actions">
                 <button class="btn" type="submit" id="plSave">যোগ করুন</button>
                 <button class="pl-tab" type="button" id="plCancel" hidden>বাতিল</button>
@@ -3041,7 +3070,7 @@ function onUser(user){
   if (!inside) closePage();
   else if (location.hash === '#personal') openPage();
   if (stop) { stop(); stop = null; }
-  if (!inside) { items = []; q('#plPwForm').reset(); showFolder(null); return; }
+  if (!inside) { items = []; q('#plPrint')?.remove(); q('#plPwForm').reset(); showFolder(null); return; }
   const { fs, db } = fb;
   list.innerHTML = '<p class="pl-msg">লোড হচ্ছে…</p>';
   stop = fs.onSnapshot(
@@ -3068,15 +3097,27 @@ function showFolder(t){
   if (t) type = t;
   q('#plFolders').hidden = !!t; q('#plInside').hidden = !t;
   if (t) ['#plFolderName', '#plNewHead', '#plTitleLabel', '#plBodyLabel'].forEach((id, n) => say(id, FOLDERS[t][n]));
-  q('#plSearch').value = ''; resetForm(); render();
+  const book = t === 'book';
+  q('#plBody').closest('label').hidden = book; q('#plBody').required = !book;
+  q('#plAuthorWrap').hidden = !book;
+  const plus = book || t === 'diary';
+  q('#plAdd').hidden = !plus; q('.pl-grid').classList.toggle('one', plus);
+  q('#plPdf').hidden = t !== 'diary';
+  q('#plYears').hidden = q('#plPdfBook').hidden = !book;
+  say('#plAdd', book ? '➕ বই যোগ করুন' : '➕ নতুন লেখা');
+  q('#plSearch').value = ''; resetForm(); q('#plCard').hidden = plus; render();
 }
 
 function render(){
   document.querySelectorAll('[data-count]').forEach(c => { c.textContent = bn(items.filter(i => i.type === c.dataset.count).length) + 'টি'; });
   const word = q('#plSearch').value.trim().toLowerCase();
-  const shown = items.filter(i => i.type === type && (!word || (i.title + ' ' + i.body).toLowerCase().includes(word)));
+  const shown = items.filter(i => i.type === type && (type !== 'book' || yearOf(i) === year) && (!word || (i.title + ' ' + i.body).toLowerCase().includes(word)));
   list.replaceChildren();
+  if (type === 'book') list.append(el('p', yearBn(year) + ' সালে পড়া বই: ' + bn(books.length) + 'টি', 'pl-msg'));
   if (!shown.length) { list.append(el('p', word ? 'কিছু পাওয়া যায়নি।' : 'এখনো কিছু যোগ করা হয়নি।', 'pl-msg')); return; }
+  const books = items.filter(i => i.type === 'book' && yearOf(i) === year).reverse();
+  drawYears();
+  if (type === 'book') shown.reverse();
   for (const i of shown) {
     const box = el('article', '', 'pl-item');
     const when = new Date(i.created).toLocaleString('bn-BD', { dateStyle: 'full', timeStyle: 'short' });
@@ -3084,7 +3125,8 @@ function render(){
     edit.type = del.type = 'button';
     edit.onclick = () => {
       editId = i.id;
-      q('#plTitle').value = i.title; q('#plBody').value = i.body;
+      q('#plTitle').value = i.title; q('#plBody').value = i.body; q('#plAuthor').value = i.body;
+      q('#plCard').hidden = false;
       q('#plSave').textContent = 'সংরক্ষণ করুন'; q('#plCancel').hidden = false;
       form.scrollIntoView({ behavior: 'smooth' });
     };
@@ -3095,11 +3137,29 @@ function render(){
     };
     const actions = el('div', '', 'pl-actions');
     actions.append(edit, del);
-    box.append(el('h3', i.title), el('time', when), el('div', i.body, 'pl-text'), actions);
+    if (type === 'book') {
+      box.classList.add('pl-book');
+      const info = el('div', '', 'pl-info');
+      info.append(el('h3', i.title), el('div', i.body, 'pl-text'));
+      box.append(el('span', bn(books.indexOf(i) + 1), 'pl-num'), info, actions);
+    } else box.append(el('h3', i.title), el('time', when), el('div', i.body, 'pl-text'), actions);
     list.append(box);
   }
 }
 
+const yearOf = i => i.year || new Date(i.created).getFullYear();
+let year = Math.min(2035, Math.max(2026, new Date().getFullYear()));
+function drawYears(){
+  const all = new Set(items.filter(i => i.type === 'book').map(yearOf));
+  for (let y = 2026; y <= 2035; y++) all.add(y);
+  q('#plYears').replaceChildren(...[...all].sort((a, b) => a - b).map(y => {
+    const b = el('button', yearBn(y), y === year ? 'pl-tab on' : 'pl-tab');
+    b.type = 'button'; b.setAttribute('aria-pressed', y === year);
+    b.onclick = () => { year = y; resetForm(); q('#plCard').hidden = true; render(); };
+    return b;
+  }));
+}
+const yearBn = y => y.toLocaleString('bn-BD', { useGrouping: false });
 function resetForm(){
   editId = null; form.reset();
   q('#plSave').textContent = 'যোগ করুন'; q('#plCancel').hidden = true;
@@ -3122,30 +3182,71 @@ login.addEventListener('submit', async e => {
 
 form.addEventListener('submit', async e => {
   e.preventDefault();
-  const title = q('#plTitle').value.trim(), body = q('#plBody').value.trim();
-  if (!title || !body) return say('#plFormMsg', 'শিরোনাম ও লেখা দুটোই দিন।');
+  const title = q('#plTitle').value.trim(), body = q(type === 'book' ? '#plAuthor' : '#plBody').value.trim();
+  if (!title || !body) return say('#plFormMsg', type === 'book' ? 'বই ও লেখকের নাম দুটোই দিন।' : 'শিরোনাম ও লেখা দুটোই দিন।');
   const btn = q('#plSave'), { fs, db } = fb;
+  const extra = type === 'book' && !editId ? { year } : {};
   btn.disabled = true; say('#plFormMsg', 'সংরক্ষণ হচ্ছে…');
   try {
-    if (editId) await fs.updateDoc(fs.doc(db, 'personal', editId), { title, body });
-    else await fs.addDoc(fs.collection(db, 'personal'), { type, title, body, created: Date.now() });
+    if (editId) await fs.updateDoc(fs.doc(db, 'personal', editId), { title, body, ...extra });
+    else await fs.addDoc(fs.collection(db, 'personal'), { type, title, body, created: Date.now(), ...extra });
     resetForm(); say('#plFormMsg', 'সংরক্ষিত হয়েছে ✔');
   } catch (err) { say('#plFormMsg', errorText(err)); }
   btn.disabled = false;
 });
 
-function openPage(){ area.hidden = false; if (!area.open) area.showModal(); }
+const depth = () => (history.state && history.state.pl) || 0;
+function openPage(){
+  area.hidden = false;
+  if (area.open) return;
+  area.showModal(); showFolder(null);
+  history[depth() ? 'replaceState' : 'pushState']({ pl: 1 }, '');
+}
+function leavePage(){ const d = depth(); closePage(); if (d) history.go(-d); }
+addEventListener('popstate', () => {
+  if (!area.open) return;
+  if (!depth()) closePage(); else if (depth() === 1) showFolder(null);
+});
+area.addEventListener('cancel', e => { e.preventDefault(); history.back(); });
 function closePage(){ if (area.open) area.close(); area.hidden = true; }
 area.addEventListener('close', () => { if (!area.open) area.hidden = true; });
 q('#plOpen').onclick = openPage;
-q('#plBack').onclick = closePage;
+q('#plBack').onclick = leavePage;
 
-q('#plCancel').onclick = resetForm;
+q('#plCancel').onclick = () => { resetForm(); if (type !== 'note') q('#plCard').hidden = true; };
+q('#plPdf').onclick = () => {
+  const mine = items.filter(i => i.type === 'diary').reverse();
+  if (!mine.length) return alert('ডায়েরিতে এখনো কোনো লেখা নেই।');
+  q('#plPrint')?.remove();
+  const out = el('div');
+  out.id = 'plPrint';
+  out.append(el('h1', 'আমার ডায়েরি'));
+  for (const i of mine) {
+    const a = el('article');
+    a.append(el('h2', i.title), el('time', new Date(i.created).toLocaleDateString('bn-BD', { dateStyle: 'full' })), el('p', i.body));
+    out.append(a);
+  }
+  document.body.append(out);
+  window.print();
+};
+q('#plPdfBook').onclick = () => {
+  const books = items.filter(i => i.type === 'book' && yearOf(i) === year).reverse();
+  if (!books.length) return alert('এই সালের তালিকায় কোনো বই নেই।');
+  q('#plPrint')?.remove();
+  const out = el('div'), ol = el('ol');
+  out.id = 'plPrint';
+  ol.style.listStyleType = 'bengali';
+  for (const i of books) ol.append(el('li', i.title + ' — ' + i.body));
+  out.append(el('h1', yearBn(year) + ' সালে পড়া বই'), el('p', 'মোট বই: ' + bn(books.length) + 'টি'), ol);
+  document.body.append(out);
+  window.print();
+};
+q('#plAdd').onclick = () => { resetForm(); q('#plCard').hidden = false; q('#plTitle').focus(); };
 q('#plSearch').addEventListener('input', render);
-q('#plOut').onclick = () => fb.au.signOut(fb.auth);
+q('#plOut').onclick = () => { leavePage(); fb.au.signOut(fb.auth); };
 
-document.querySelectorAll('.pl-folder').forEach(f => f.onclick = () => showFolder(f.dataset.type));
-q('#plHome').onclick = () => showFolder(null);
+document.querySelectorAll('.pl-folder').forEach(f => f.onclick = () => { showFolder(f.dataset.type); history.pushState({ pl: 2 }, ''); });
+q('#plHome').onclick = () => history.back();
 
 q('#plPwForm').addEventListener('submit', async e => {
   e.preventDefault();
